@@ -27,8 +27,6 @@ Create a new app:
   npm create strutvane@latest my-app
 ```
 
-(While Strutvane is in pre-release, it says `@next` instead of `@latest`.)
-
 ## Commands outside a project
 
 | You type | What happens | Exit code |

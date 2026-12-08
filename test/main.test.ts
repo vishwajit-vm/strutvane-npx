@@ -72,7 +72,7 @@ describe('main: outside a project (prints only, never runs or downloads anything
       const { env, out, err } = environment(base, base)
       expect(await main(argv, env)).toEqual({ exitCode: EXIT.OK })
       expect(err).toEqual([])
-      expect(out.join('\n')).toContain('npm create strutvane@next my-app')
+      expect(out.join('\n')).toContain('npm create strutvane@latest my-app')
       expect(out.join('\n')).toContain('never installs or downloads')
     }
   })
@@ -91,14 +91,14 @@ describe('main: outside a project (prints only, never runs or downloads anything
     const { env, err, out } = environment(base, base)
     expect(await main(['new', 'blog'], env)).toEqual({ exitCode: EXIT.USAGE })
     expect(out).toEqual([])
-    expect(err.join('\n')).toContain('npm create strutvane@next blog')
+    expect(err.join('\n')).toContain('npm create strutvane@latest blog')
   })
 
   it('attack: a hostile project name is never echoed into the suggested command', async () => {
     const base = home()
     const { env, err } = environment(base, base)
     await main(['create', 'x; rm -rf ~'], env)
-    expect(err.join('\n')).toContain('npm create strutvane@next <name>')
+    expect(err.join('\n')).toContain('npm create strutvane@latest <name>')
     expect(err.join('\n')).not.toContain('rm -rf')
   })
 
