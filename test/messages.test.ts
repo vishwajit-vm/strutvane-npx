@@ -3,7 +3,6 @@ import {
   createCommand,
   printable,
   refusalText,
-  releaseTag,
   startFailedText,
   untrustedText,
   versionText,
@@ -18,12 +17,10 @@ describe('printable', () => {
   })
 })
 
-describe('releaseTag and createCommand', () => {
-  it('names next for a pre-release and latest for a release', () => {
-    expect(releaseTag('0.2.0-next.0')).toBe('next')
-    expect(releaseTag('1.2.3')).toBe('latest')
-    expect(createCommand('1.2.3')).toBe('npm create strutvane@latest my-app')
-    expect(createCommand('0.2.0-next.3', 'shop')).toBe('npm create strutvane@next shop')
+describe('createCommand', () => {
+  it('always names @latest: npm has no next tag for create-strutvane (#7)', () => {
+    expect(createCommand()).toBe('npm create strutvane@latest my-app')
+    expect(createCommand('shop')).toBe('npm create strutvane@latest shop')
   })
 })
 

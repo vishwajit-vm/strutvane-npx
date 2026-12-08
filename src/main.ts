@@ -164,9 +164,9 @@ function outside(argv: readonly string[], start: string, env: GuardEnvironment):
     return { exitCode: EXIT.OK }
   }
   if (CREATE_WORDS.has(first)) {
-    env.stderr(createText(env.version, second))
+    env.stderr(createText(second))
     return { exitCode: EXIT.USAGE }
   }
-  env.stderr(noProjectText(env.version, first, start))
+  env.stderr(noProjectText(first, start))
   return { exitCode: EXIT.USAGE }
 }

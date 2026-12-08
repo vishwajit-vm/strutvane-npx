@@ -26,21 +26,21 @@ export function printable(text: string, max = 200): string {
 }
 
 /**
- * The dist-tag to name in `npm create strutvane@<tag>`: `next` while this package is a
- * pre-release (before 1.0 the core train is published under `next`, decision #128), `latest`
- * otherwise. The same rule as create-strutvane's `releaseTag()`.
+ * The dist-tag to name in `npm create strutvane@<tag>`: always `latest`. Before 1.0 every release
+ * of create-strutvane goes to `latest` (decisions #131, #137), and npm has had no `next` tag for it
+ * since 2026-12-01, so naming `next` printed a command that fails (issue #7). The same value as
+ * create-strutvane's `DIST_TAG`.
+ */
+export const DIST_TAG = 'latest'
+
+/**
+ * `npm create strutvane@latest <name>`, the one command that makes a project.
  *
  * @example
- * releaseTag('0.2.0-next.0') // 'next'
- * releaseTag('1.0.0') // 'latest'
+ * createCommand('shop') // 'npm create strutvane@latest shop'
  */
-export function releaseTag(version: string): 'next' | 'latest' {
-  return version.includes('-') ? 'next' : 'latest'
-}
-
-/** `npm create strutvane@<tag> <name>`, the one command that makes a project. */
-export function createCommand(version: string, name = 'my-app'): string {
-  return `npm create strutvane@${releaseTag(version)} ${name}`
+export function createCommand(name = 'my-app'): string {
+  return `npm create strutvane@${DIST_TAG} ${name}`
 }
 
 /** A project name worth echoing back in a suggestion (otherwise the placeholder is shown). */
@@ -62,7 +62,7 @@ export function helpText(version: string, start: string): string {
     `No Strutvane project was found in ${printable(start)} or the folders above it.`,
     '',
     'Create a new app:',
-    `  ${createCommand(version)}`,
+    `  ${createCommand()}`,
     '',
     'Inside a project, `npx strutvane <command>` runs exactly what `node strut <command>` runs,',
     "with the project's own @strutvane/framework (try `node strut list` there). A project is a",
@@ -73,25 +73,25 @@ export function helpText(version: string, start: string): string {
 }
 
 /** A project command was typed outside a project. */
-export function noProjectText(version: string, command: string, start: string): string {
+export function noProjectText(command: string, start: string): string {
   const word = printable(command, 60)
   return [
     `strutvane: "${word}" needs a Strutvane project, and none was found in ${printable(start)}`,
     '  or the folders above it (a project is a folder whose package.json lists',
     '  @strutvane/framework; the search never goes above your home folder).',
     '',
-    `  Create one with:  ${createCommand(version)}`,
+    `  Create one with:  ${createCommand()}`,
     '  Then run commands inside it:  node strut list',
   ].join('\n')
 }
 
 /** `new`, `create` or `init` was typed: point to the installer instead of running anything. */
-export function createText(version: string, name: string | undefined): string {
+export function createText(name: string | undefined): string {
   const shown = name !== undefined && SIMPLE_NAME.test(name) ? name : '<name>'
   return [
     'strutvane: new projects are made by the installer, which asks how you want the app set up:',
     '',
-    `  ${createCommand(version, shown)}`,
+    `  ${createCommand(shown)}`,
   ].join('\n')
 }
 

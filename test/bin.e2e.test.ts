@@ -33,7 +33,7 @@ describe('strutvane bin', () => {
   it('outside a project: prints the pointer to the installer and exits 0', () => {
     const result = runBin([], { cwd: base() })
     expect(result.status).toBe(0)
-    expect(String(result.stdout)).toMatch(/npm create strutvane@(next|latest) my-app/)
+    expect(String(result.stdout)).toMatch(/npm create strutvane@latest my-app/)
   })
 
   it('outside a project: an unknown command exits non-zero with the reason on stderr', () => {
