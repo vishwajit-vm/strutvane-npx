@@ -1,6 +1,6 @@
 {
   "name": "strutvane",
-  "version": "0.2.0-next.0",
+  "version": "0.2.0",
   "description": "npx strutvane: inside a Strutvane project it runs exactly what `node strut` runs, with the project's own @strutvane/framework; outside one it points you to `npm create strutvane`. A guard: never installs or downloads anything, zero dependencies.",
   "keywords": [
     "strutvane",
