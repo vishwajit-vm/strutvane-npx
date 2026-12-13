@@ -3,6 +3,7 @@ import { homedir, tmpdir } from 'node:os'
 import { dirname, join, parse } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import {
+  isAllowedOwner,
   isForbiddenProjectDir,
   isInside,
   isOwnedByCurrentUser,
@@ -98,5 +99,43 @@ describe('isOwnedByCurrentUser', () => {
     expect(isOwnedByCurrentUser(join(tmpdir(), 'strutvane-missing-x'), factsFor(tmpdir(), 0))).toBe(
       false,
     )
+  })
+})
+
+// Regression (same as the framework's): Docker Desktop shows a bind-mounted project as owned by
+// root while the app container runs as uid 1000, so no project was found inside the container.
+describe('isAllowedOwner', () => {
+  const facts = { home: '/home/node', temp: '/tmp', uid: 1000 }
+
+  it('accepts root-owned folders only inside the Strutvane dev container', () => {
+    expect(isAllowedOwner(1000, facts)).toBe(true)
+    expect(isAllowedOwner(0, facts)).toBe(false)
+    expect(isAllowedOwner(0, { ...facts, inContainer: false })).toBe(false)
+    expect(isAllowedOwner(0, { ...facts, inContainer: true })).toBe(true)
+    expect(isAllowedOwner(1001, { ...facts, inContainer: true })).toBe(false)
+    expect(isAllowedOwner(0, { ...facts, uid: 0 })).toBe(true)
+    expect(isAllowedOwner(1001, { ...facts, uid: undefined })).toBe(true)
+  })
+
+  it('reads the container marker exactly', () => {
+    const before = process.env['STRUTVANE_IN_CONTAINER']
+    try {
+      process.env['STRUTVANE_IN_CONTAINER'] = '1'
+      expect(processBoundary().inContainer).toBe(true)
+      for (const value of ['0', 'true', ' 1', '']) {
+        process.env['STRUTVANE_IN_CONTAINER'] = value
+        expect(processBoundary().inContainer).toBe(false)
+      }
+    } finally {
+      if (before === undefined) delete process.env['STRUTVANE_IN_CONTAINER']
+      else process.env['STRUTVANE_IN_CONTAINER'] = before
+    }
+  })
+
+  it.skipIf(process.platform === 'win32')('applies to a real root-owned folder (POSIX)', () => {
+    expect(statSync('/usr').uid).toBe(0)
+    const posix = { home: '/nonexistent-home', temp: '/nonexistent-temp', uid: 1000 }
+    expect(isOwnedByCurrentUser('/usr', posix)).toBe(false)
+    expect(isOwnedByCurrentUser('/usr', { ...posix, inContainer: true })).toBe(true)
   })
 })

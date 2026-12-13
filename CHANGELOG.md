@@ -1,5 +1,11 @@
 # strutvane
 
+## 0.2.1
+
+### Patch Changes
+
+- `npx strutvane` now finds the project inside a Strutvane Docker container on Windows and macOS. Docker Desktop shows a bind-mounted project as owned by root, while the container runs as the `node` user; inside the dev container (`STRUTVANE_IN_CONTAINER=1`) a root-owned project folder is now accepted, the same rule as `@strutvane/framework` 0.5.2. Everywhere else the folder must still belong to the user running the command.
+
 ## 0.2.0
 
 ### Minor Changes

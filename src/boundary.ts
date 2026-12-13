@@ -9,7 +9,10 @@
  * - is above the user's home directory,
  * because anyone able to write there (other users, an extracted archive) could otherwise plant a
  * project that applies to every folder below it. On POSIX the project folder must also belong to
- * the current user.
+ * the current user, or, inside the Strutvane dev container (`STRUTVANE_IN_CONTAINER=1`, set by the
+ * app's `docker/compose.yaml`), to root: Docker Desktop on Windows and macOS shows a bind-mounted
+ * project as owned by root while the container runs as the `node` user, and a container has no
+ * other users who could plant a project. Outside the container a root-owned folder is refused.
  *
  * These are the same rules as `@strutvane/framework`'s `console/project/boundary.ts`. This
  * package has no dependencies (it must work before anything is installed), so the rules are
@@ -29,6 +32,8 @@ export interface BoundaryFacts {
   readonly temp: string
   /** The current uid on POSIX; `undefined` where ownership is not checked (Windows). */
   readonly uid: number | undefined
+  /** Whether this process runs inside the Strutvane dev container (`STRUTVANE_IN_CONTAINER=1`). */
+  readonly inContainer?: boolean
 }
 
 /**
@@ -42,6 +47,7 @@ export function processBoundary(): BoundaryFacts {
     home: homedir(),
     temp: tmpdir(),
     uid: typeof process.getuid === 'function' ? process.getuid() : undefined,
+    inContainer: process.env['STRUTVANE_IN_CONTAINER'] === '1',
   }
 }
 
@@ -104,13 +110,27 @@ export function isForbiddenProjectDir(dir: string, facts: BoundaryFacts): boolea
 }
 
 /**
- * POSIX only: whether `dir` belongs to the current user (always `true` without a uid, i.e. on
+ * Whether a folder owned by `ownerUid` may be the project: the current user's, or root's inside
+ * the Strutvane dev container.
+ *
+ * @example
+ * isAllowedOwner(0, { home, temp, uid: 1000 }) // false: root's folder on a host
+ * isAllowedOwner(0, { home, temp, uid: 1000, inContainer: true }) // true: a bind mount
+ */
+export function isAllowedOwner(ownerUid: number, facts: BoundaryFacts): boolean {
+  if (facts.uid === undefined) return true
+  if (ownerUid === facts.uid) return true
+  return ownerUid === 0 && facts.inContainer === true
+}
+
+/**
+ * POSIX only: whether `dir` belongs to an allowed user (always `true` without a uid, i.e. on
  * Windows). A missing folder is not owned by anyone: `false`.
  */
 export function isOwnedByCurrentUser(dir: string, facts: BoundaryFacts): boolean {
   if (facts.uid === undefined) return true
   try {
-    return statSync(dir).uid === facts.uid
+    return isAllowedOwner(statSync(dir).uid, facts)
   } catch {
     return false
   }
