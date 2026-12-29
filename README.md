@@ -1,5 +1,9 @@
 # strutvane
 
+[![npm](https://img.shields.io/npm/v/strutvane)](https://www.npmjs.com/package/strutvane)
+
+**npm:** [`strutvane`](https://www.npmjs.com/package/strutvane) · **Changelog:** [CHANGELOG.md](CHANGELOG.md) · **Docs:** [strutvane-docs.vercel.app](https://strutvane-docs.vercel.app/)
+
 **`npx strutvane`**: run Strutvane project commands with npx.
 
 **Package:** `strutvane` · **Part of:** [Strutvane](https://github.com/vishwajit-vm/strutvane) · **Docs:** https://vishwajit-vm.github.io/strutvane-docs/ · **License:** MIT
