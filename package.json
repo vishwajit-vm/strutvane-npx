@@ -18,7 +18,11 @@
     "url": "git+https://github.com/vishwajit-vm/strutvane-npx.git"
   },
   "license": "MIT",
-  "author": "The Strutvane Authors",
+  "author": {
+    "name": "Vishwajit Mall",
+    "email": "vishwajitmall50@gmail.com",
+    "url": "https://github.com/vishwajitvm"
+  },
   "type": "module",
   "sideEffects": false,
   "bin": {

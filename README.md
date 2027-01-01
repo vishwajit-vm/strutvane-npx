@@ -6,7 +6,7 @@
 
 **`npx strutvane`**: run Strutvane project commands with npx.
 
-**Package:** `strutvane` · **Part of:** [Strutvane](https://github.com/vishwajit-vm/strutvane) · **Docs:** https://vishwajit-vm.github.io/strutvane-docs/ · **License:** MIT
+**Package:** `strutvane` · **Part of:** [Strutvane](https://github.com/vishwajit-vm/strutvane) · **Docs:** https://vishwajit-vm.github.io/strutvane-docs/ · **License:** MIT © Vishwajit Mall
 
 ## What it does
 
@@ -88,3 +88,9 @@ Node.js 24.3 or newer.
 
 npm only. `npm ci`, then `npm run ci` (lint, type check, tests with coverage, build). See the
 [Strutvane hub](https://github.com/vishwajit-vm/strutvane) for the ecosystem rules.
+
+## Author
+
+Strutvane is created and maintained by **Vishwajit Mall** — [@vishwajitvm](https://github.com/vishwajitvm) · vishwajitmall50@gmail.com
+
+Trademarks: see [TRADEMARKS.md](TRADEMARKS.md).
